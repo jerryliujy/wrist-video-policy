@@ -6,7 +6,7 @@
 
 [Jingyuan Liu](https://jerryliujy.github.io/)<sup>1,2</sup>,
 Yongwei Chen<sup>1,3</sup>, Yishan Yang<sup>1,4</sup>,
-Zexin He<sup>1,3</sup>, Xingang Pan<sup>3,*</sup>, Zhi Hou<sup>1,*</sup>
+Zexin He<sup>1,3</sup>, Xingang Pan<sup>3,&#42;</sup>, Zhi Hou<sup>1,&#42;</sup>
 
 <sup>1</sup> ACE Robotics · <sup>2</sup> Fudan University<br>
 <sup>3</sup> Nanyang Technological University · <sup>4</sup> Southeast University
