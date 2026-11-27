@@ -1,0 +1,59 @@
+server:
+  url: ws://SERVER_IP:8097
+  timeout_s: 600
+inference:
+  infer_steps: null  # Use the server action_exec_steps.
+  translation_scale: 1.0
+  gripper_mode: continuous
+  gripper_binary_threshold: 0.9
+calibration_file: /path/to/hand_eye.json
+output_dir: outputs/franka_client
+robot:
+  class: clients.franka.hardware.ManiMuxRobot
+  args:
+    robot_model: /path/to/franka_fr3_robotiq.yaml
+    hardware:
+      arm:
+        ip: ROBOT_IP
+      gripper:
+        port: /dev/ttyUSB0
+        raw_open: 3
+        raw_closed: 228
+cameras:
+  class: clients.common.interfaces.HttpCameras
+  args:
+    timeout_s: 2
+    max_age_s: 0.5
+    max_skew_s: 0.15
+    sources:
+      cam_high:
+        url: http://127.0.0.1:8765/rgb/runtime/external1.npz
+        image_key: color_bgr
+        timestamp_key: published_unix_s
+        color_order: bgr
+      cam_high_2:
+        url: http://127.0.0.1:8765/rgb/runtime/external2.npz
+        image_key: color_bgr
+        timestamp_key: published_unix_s
+        color_order: bgr
+      cam_wrist:
+        url: http://127.0.0.1:8765/rgb/runtime/wrist.npz
+        image_key: color_bgr
+        timestamp_key: published_unix_s
+        color_order: bgr
+trajectory:
+  publish_hz: 30
+  joint_velocity_rad_s: 0.15
+  joint_acceleration_rad_s2: 0.5
+  gripper_velocity_s: 1.0
+  gripper_acceleration_s2: 4.0
+control: joint
+arms:
+  wrist:
+    ik:
+      urdf_path: /path/to/fr3.urdf
+      position_tolerance_m: 0.0001
+      rotation_tolerance_rad: 0.0001
+      max_iterations: 200
+      seed_weight: 0.001
+      tool_frame: link8

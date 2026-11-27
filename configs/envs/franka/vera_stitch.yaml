@@ -1,0 +1,10 @@
+inherits:
+  - base.yaml
+  - ../../generators/vera.yaml
+  - ../../pose_estimators/stitch.yaml
+
+pose_estimator:
+  camera_order: [reference, wrist]
+
+output:
+  output_dir: outputs/franka_vera_stitch

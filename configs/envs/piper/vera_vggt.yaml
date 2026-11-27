@@ -1,0 +1,14 @@
+inherits:
+  - base.yaml
+  - ../../generators/vera.yaml
+  - ../../pose_estimators/vggt.yaml
+
+pose_estimator:
+  camera_order: [wrist, wrist_2]
+generator:
+  model:
+    width: 576
+    view_layout: [reference, wrist, wrist_2]
+
+output:
+  output_dir: outputs/piper_vera_vggt

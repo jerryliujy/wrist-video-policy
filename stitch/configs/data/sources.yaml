@@ -1,0 +1,30 @@
+dataset:
+  sources:
+  - name: agibot
+    group: agibot
+    root: agibot_lerobot
+  - name: droid_success
+    group: droid
+    root: droid
+  - name: droid_failure
+    group: droid
+    root: droid/droid_failure
+  - name: behavior
+    group: behavior
+    root: behavior/2026-challenge-demos
+  - name: interndata
+    group: interndata
+    root: interndata/sim_updated_lerobotv30
+  - name: rh20t
+    group: rh20t
+    root: rh20t
+    # Camera serials identify RGB streams, not calibration transforms.
+    wrist_cameras:
+      1: '043322070878'
+      2: '104422070042'
+      3: '045322071843'
+      4: '045322071843'
+      5: '104422070042'
+      6: '135122075425'
+      7: '135122075425'
+    max_timestamp_error_ms: 100

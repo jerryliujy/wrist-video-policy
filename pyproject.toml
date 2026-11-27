@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wrist-video-policy"
+version = "0.1.0"
+readme = "README.md"
+description = "Video generation to wrist-camera motion, with an independent Stitch readout"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "pillow>=9", "pyyaml>=6"]
+
+[project.optional-dependencies]
+models = ["torch>=2.4", "omegaconf>=2.3", "huggingface-hub>=0.25"]
+server = ["websockets>=14", "msgpack-numpy>=0.4.8"]
+
+training = ["torch>=2.4", "av>=13", "pyarrow>=17", "boto3>=1.35", "opencv-python>=4.10", "wandb>=0.18"]
+
+[project.scripts]
+wrist-policy = "world_to_pose.cli:main"
+wrist-serve = "world_to_pose.envs.server:main"
+stitch-train = "stitch.training.cli:main"
+stitch-probe = "stitch.probe.cli:main"
+stitch-export = "stitch.checkpoints.export:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["world_to_pose*", "stitch*", "clients*"]
+
+
+[tool.setuptools.data-files]
+"share/wrist-video-policy/configs/generators" = ["configs/generators/*.yaml"]
+"share/wrist-video-policy/configs/generators/vera" = ["configs/generators/vera/*.yaml"]
+"share/wrist-video-policy/configs/pose_estimators" = ["configs/pose_estimators/*.yaml"]
+"share/wrist-video-policy/configs/pose_estimators/architectures" = ["configs/pose_estimators/architectures/*.yaml"]
+"share/wrist-video-policy/configs/envs/franka" = ["configs/envs/franka/*.yaml"]
+"share/wrist-video-policy/configs/envs/piper" = ["configs/envs/piper/*.yaml"]
+"share/wrist-video-policy/configs/envs/galaxea" = ["configs/envs/galaxea/*.yaml"]
+"share/wrist-video-policy/docs" = ["docs/*.md"]
+
+[tool.setuptools.package-data]
+stitch = ["configs/data/*.yaml", "configs/train/*.yaml"]
+
+clients = ["README.md", "requirements.txt", "franka/*.yaml", "franka/*.md", "piper/*.yaml", "piper/*.md", "galaxea/*.yaml", "galaxea/*.md"]
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]

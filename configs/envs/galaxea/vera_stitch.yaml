@@ -1,0 +1,14 @@
+inherits:
+  - base.yaml
+  - ../../generators/vera.yaml
+  - ../../pose_estimators/stitch.yaml
+
+pose_estimator:
+  camera_order: [reference, wrist, wrist_2]
+generator:
+  model:
+    width: 768
+    view_layout: [reference, reference_2, wrist, wrist_2]
+
+output:
+  output_dir: outputs/galaxea_vera_stitch

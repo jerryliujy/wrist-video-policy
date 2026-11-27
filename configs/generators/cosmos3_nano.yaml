@@ -1,0 +1,15 @@
+generator:
+  method: cosmos3_nano
+  checkpoint_path: ${COSMOS3_NANO_CHECKPOINT}
+  output_dir: outputs/cosmos3_nano
+  model_fps: 15.0
+  latent_stride: 4
+  sampling:
+    use_state: true
+    history_length: 1
+    action_chunk_size: 32
+    num_steps: 4
+    guidance: 3.0
+    shift: 5.0
+    resolution: '480'
+    seed: 0

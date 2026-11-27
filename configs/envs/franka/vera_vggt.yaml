@@ -1,0 +1,10 @@
+inherits:
+  - base.yaml
+  - ../../generators/vera.yaml
+  - ../../pose_estimators/vggt.yaml
+
+pose_estimator:
+  camera_order: [wrist]
+
+output:
+  output_dir: outputs/franka_vera_vggt

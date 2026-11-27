@@ -1,0 +1,10 @@
+inherits:
+  - base.yaml
+  - ../../generators/cosmos3_nano.yaml
+  - ../../pose_estimators/stitch.yaml
+
+pose_estimator:
+  camera_order: [wrist]
+
+output:
+  output_dir: outputs/franka_cosmos3_nano_stitch

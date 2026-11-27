@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use Wrist Video Policy, please cite the paper below."
+title: Wrist Video Policy
+type: software
+url: https://wrist-video-policy.github.io/
+authors:
+  - family-names: Liu
+    given-names: Jingyuan
+  - family-names: Chen
+    given-names: Yongwei
+  - family-names: Yang
+    given-names: Yishan
+  - family-names: He
+    given-names: Zexin
+  - family-names: Pan
+    given-names: Xingang
+  - family-names: Hou
+    given-names: Zhi
+preferred-citation:
+  type: article
+  title: Wrist-Camera Video Diffusion as Generalizable Robot Policies
+  authors:
+    - family-names: Liu
+      given-names: Jingyuan
+    - family-names: Chen
+      given-names: Yongwei
+    - family-names: Yang
+      given-names: Yishan
+    - family-names: He
+      given-names: Zexin
+    - family-names: Pan
+      given-names: Xingang
+    - family-names: Hou
+      given-names: Zhi
+  journal: arXiv
+  year: 2026
+  url: https://arxiv.org/abs/2611.31079

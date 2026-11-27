@@ -1,0 +1,14 @@
+inherits:
+  - base.yaml
+  - ../../generators/vera.yaml
+  - ../../pose_estimators/vggt.yaml
+
+pose_estimator:
+  camera_order: [wrist, wrist_2]
+generator:
+  model:
+    width: 768
+    view_layout: [reference, reference_2, wrist, wrist_2]
+
+output:
+  output_dir: outputs/galaxea_vera_vggt

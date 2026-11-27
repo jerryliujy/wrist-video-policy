@@ -1,0 +1,13 @@
+generator:
+  method: vera
+  model_config_path: configs/generators/vera/omni.yaml
+  checkpoint_path: ${VERA_CHECKPOINT}
+  model_fps: 15.0
+  latent_stride: 4
+  model:
+    device: cuda:0
+    height: 128
+    width: 576
+    view_layout: [reference, reference_2, wrist]
+  generation:
+    num_output_frames: 32  # Future frames; frame zero is the condition frame.

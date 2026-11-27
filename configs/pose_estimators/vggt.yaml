@@ -1,0 +1,6 @@
+pose_estimator:
+  method: vggt
+  device: cuda:0
+  checkpoint_path: ${VGGT_CHECKPOINT}
+  frame_stride: 4
+  image_size: [224, 280]

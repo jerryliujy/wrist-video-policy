@@ -1,0 +1,98 @@
+server:
+  url: ws://SERVER_IP:8097
+  timeout_s: 600
+inference:
+  infer_steps: null  # Use the server action_exec_steps.
+  translation_scale: 1.0
+  gripper_mode: continuous
+  gripper_binary_threshold: 0.9
+calibration_file: /path/to/hand_eye.json
+output_dir: outputs/piper_client
+control: joint
+robot:
+  class: clients.common.ros.RosJointRobot
+  args:
+    startup_timeout_s: 30
+    max_state_age_s: 2
+    arms:
+      wrist:
+        joints_topic: /left/joint_states
+        pose_topic: /left/tool_pose
+        gripper_topic: /left/gripper_state
+        command_topic: /left/joint_targets
+        gripper_command_topic: /left/gripper_target
+        base_frame: base_link
+        joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        gripper_name: gripper
+        gripper_index: 0
+        gripper_closed: 0.0
+        gripper_open: 0.08
+      wrist_2:
+        joints_topic: /right/joint_states
+        pose_topic: /right/tool_pose
+        gripper_topic: /right/gripper_state
+        command_topic: /right/joint_targets
+        gripper_command_topic: /right/gripper_target
+        base_frame: base_link
+        joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        gripper_name: gripper
+        gripper_index: 0
+        gripper_closed: 0.0
+        gripper_open: 0.08
+cameras:
+  class: clients.common.interfaces.HttpCameras
+  args:
+    timeout_s: 2
+    max_age_s: 0.5
+    max_skew_s: 0.15
+    sources:
+      cam_high:
+        url: http://127.0.0.1:8765/rgb/runtime/external1.npz
+        image_key: color_bgr
+        timestamp_key: published_unix_s
+        color_order: bgr
+      cam_left_wrist:
+        url: http://127.0.0.1:8765/rgb/runtime/left_wrist.npz
+        image_key: color_bgr
+        timestamp_key: published_unix_s
+        color_order: bgr
+      cam_right_wrist:
+        url: http://127.0.0.1:8765/rgb/runtime/right_wrist.npz
+        image_key: color_bgr
+        timestamp_key: published_unix_s
+        color_order: bgr
+arms:
+  wrist:
+    ik:
+      urdf_path: /path/to/left_piper.urdf
+      position_tolerance_m: 0.0001
+      rotation_tolerance_rad: 0.0001
+      max_iterations: 200
+      seed_weight: 0.001
+      tool_frame: link6
+  wrist_2:
+    ik:
+      urdf_path: /path/to/right_piper.urdf
+      position_tolerance_m: 0.0001
+      rotation_tolerance_rad: 0.0001
+      max_iterations: 200
+      seed_weight: 0.001
+      tool_frame: link6
+trajectory:
+  publish_hz: 30
+  joint_velocity_rad_s: 0.15
+  joint_acceleration_rad_s2: 0.5
+  gripper_velocity_s: 1.0
+  gripper_acceleration_s2: 4.0

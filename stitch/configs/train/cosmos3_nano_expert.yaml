@@ -1,0 +1,17 @@
+inherits: base.yaml
+generator:
+  method: cosmos3_nano
+output_dir: outputs/stitch/cosmos3_nano_expert
+model:
+  readout:
+    latent_channels: 48
+data:
+  include_reference: true
+  skip_image_errors: true
+wandb:
+  name: cosmos3_nano_stitch
+encoder:
+  type: diffusers
+  checkpoint: ''
+  model_class: AutoencoderKLWan
+  subfolder: vae

@@ -1,0 +1,14 @@
+real_robot:
+  embodiment: franka
+  server:
+    host: 0.0.0.0
+    port: 8097
+  fps: 15.0
+  action_exec_steps: 4
+  camera_map:
+    reference: images.cam_high
+    reference_2: images.cam_high_2
+    wrist: images.cam_wrist
+output:
+  output_dir: outputs/franka
+  save_generation: true

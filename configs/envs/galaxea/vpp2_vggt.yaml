@@ -1,0 +1,12 @@
+inherits:
+  - base.yaml
+  - ../../generators/vpp2.yaml
+  - ../../pose_estimators/vggt.yaml
+
+pose_estimator:
+  camera_order: [wrist, wrist_2]
+generator:
+  camera_order: [reference, wrist, wrist_2]
+
+output:
+  output_dir: outputs/galaxea_vpp2_vggt

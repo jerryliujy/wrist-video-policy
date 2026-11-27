@@ -1,0 +1,18 @@
+generator:
+  camera_order: [reference, wrist]
+  method: vpp2
+  checkpoint_path: ${VPP2_CHECKPOINT}
+  wan_model_dir: ${WAN_MODEL_DIR}
+  device: cuda:0
+  dtype: bf16
+  model_fps: 5.0
+  latent_stride: 4
+  generation:
+    num_frames: 49
+    num_output_frames: 32  # Future frames consumed by the readout.
+    sampling_steps: 30
+    guidance_scale: 4.0
+    sigma_shift: 3.0
+    seed: 3402
+    negative_prompt: worst quality, low quality, jpeg artifacts, ugly, deformed, blurry,
+      monotone, static, washed out, disfigured, poorly drawn, warping

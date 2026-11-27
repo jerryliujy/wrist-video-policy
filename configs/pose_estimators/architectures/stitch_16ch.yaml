@@ -1,0 +1,8 @@
+# enc_blocks_5 readout with a 1024-hidden-unit gripper head.
+latent_channels: 16
+image_size: [224, 280]
+stitching_layer: enc_blocks_5
+convolution: conv2d_k1_o1024_s1_p0
+gripper_hidden_dim: 1024
+gripper_activation: sigmoid
+lora: null

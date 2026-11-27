@@ -1,0 +1,7 @@
+inherits:
+  - base.yaml
+  - ../../generators/vpp2.yaml
+  - ../../pose_estimators/vggt.yaml
+
+pose_estimator:
+  camera_order: [wrist]

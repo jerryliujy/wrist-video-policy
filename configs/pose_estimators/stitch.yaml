@@ -1,0 +1,5 @@
+pose_estimator:
+  method: stitch
+  device: cuda:0
+  checkpoint_path: ${STITCH_CHECKPOINT}
+  architecture_path: ${STITCH_ARCHITECTURE}

@@ -1,0 +1,15 @@
+real_robot:
+  embodiment: piper
+  server:
+    host: 0.0.0.0
+    port: 8097
+  fps: 15.0
+  action_exec_steps: 8
+  camera_map:
+    reference: images.cam_high
+    reference_2: images.cam_high_right
+    wrist: images.cam_left_wrist
+    wrist_2: images.cam_right_wrist
+output:
+  output_dir: outputs/piper
+  save_generation: true

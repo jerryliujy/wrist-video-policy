@@ -1,0 +1,8 @@
+inherits: base.yaml
+generator:
+  method: vpp2
+output_dir: outputs/stitch/vpp2_expert
+data:
+  skip_image_errors: true
+wandb:
+  name: vpp2_stitch

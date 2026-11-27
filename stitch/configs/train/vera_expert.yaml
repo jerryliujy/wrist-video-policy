@@ -1,0 +1,8 @@
+inherits: base.yaml
+generator:
+  method: vera
+output_dir: outputs/stitch/vera_expert
+data:
+  include_reference: true
+wandb:
+  name: vera_stitch
