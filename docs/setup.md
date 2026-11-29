@@ -46,6 +46,18 @@ export VERA_CHECKPOINT=$PWD/weights/vera/omni-wan/video_model.dit_bf16.ckpt
 export VERA_WAN14B_CKPT_ROOT=$PWD/weights/wan21
 ```
 
+### VERA-DROID (Franka)
+
+```bash
+hf download sizhe-lester-li/VERA --include 'wan-droid-14b/*' --local-dir weights/vera
+export VERA_DROID_CKPT_DIR=$PWD/weights/vera/wan-droid-14b
+```
+
+Use the same `VERA_WAN14B_CKPT_ROOT` download above. Select
+`configs/envs/franka/vera_vggt.yaml` or `vera_stitch.yaml`.
+These use the bundled [DROID algorithm config](../configs/generators/vera/droid.yaml)
+with two external views and one wrist view.
+
 ### VPP2 Stage-1
 
 ```bash
@@ -56,22 +68,22 @@ export VPP2_CHECKPOINT=$PWD/weights/vpp2/checkpoints_video/vpp2-video-stage1-49f
 export WAN_MODEL_DIR=$PWD/weights/vpp2/checkpoints/Wan2.1-I2V-14B-480P
 ```
 
-### Pose estimator
+### WVP checkpoints
 
-Set the readout trained for your video model:
+Download the checkpoints from [Hugging Face](https://huggingface.co/liujingyuan/wrist-video-policy):
 
 ```bash
-export STITCH_CHECKPOINT=/path/to/stitch/model.pt
-export STITCH_ARCHITECTURE=/path/to/stitch/architecture.yaml
+hf download liujingyuan/wrist-video-policy --local-dir checkpoints
 ```
 
-For RGB VGGT configs, set `VGGT_CHECKPOINT=/path/to/expert_vggt.pt` instead.
-Use a checkpoint containing both camera and gripper heads. The enc_blocks_5
-architecture presets are `configs/pose_estimators/architectures/stitch_16ch.yaml`
-for VERA and `stitch_48ch.yaml` for Nano, both with a 1024-unit gripper head.
-For other readouts, use their exported `architecture.yaml`. Public readout downloads
-are not available yet. [Export your trained readout](stitch.md) to these paths.
+Checkpoint paths:
 
+| Model | Checkpoint |
+| --- | --- |
+| Expert VGGT | `checkpoints/vggt_expert.pt` |
+| VERA Stitch | `checkpoints/stitch/vera_stitch.pt` |
+| VPP2 Stitch | `checkpoints/stitch/vpp2_stitch.pt` |
+| Cosmos3 Nano Stitch | `checkpoints/stitch/cosmos3_nano_stitch.pt` |
 
 ## Cosmos3 Nano-DROID environment
 
@@ -99,22 +111,77 @@ Set the matching Stitch checkpoint paths, then use `wrist-serve --config configs
 
 ## Start a Franka server
 
-Run from the repository root after setting the weight paths above:
+Run the block for your model from the repository root.
+
+### VERA-DROID + Stitch
 
 ```bash
-# VERA + RGB VGGT
-CUDA_VISIBLE_DEVICES=0 python -m world_to_pose.envs.server \
-  --config configs/envs/franka/vera_vggt.yaml --host 0.0.0.0 --port 8097
-
-# VERA + Stitch, with the VERA readout paths set
-CUDA_VISIBLE_DEVICES=0 python -m world_to_pose.envs.server \
-  --config configs/envs/franka/vera_stitch.yaml --host 0.0.0.0 --port 8098
-
-# Cosmos3 Nano + Stitch, in the Cosmos environment with the Nano readout paths set
-CUDA_VISIBLE_DEVICES=0 python -m world_to_pose.envs.server \
-  --config configs/envs/franka/cosmos3_nano_stitch.yaml --host 0.0.0.0 --port 8099
+conda activate wrist-video-policy
+export USE_TF=0
+export VERA_DROID_CKPT_DIR=$PWD/weights/vera/wan-droid-14b
+export VERA_WAN14B_CKPT_ROOT=$PWD/weights/wan21
+export STITCH_CHECKPOINT=$PWD/checkpoints/stitch/vera_stitch.pt
+export STITCH_TRAINING_CONFIG=$PWD/configs/stitch/train/vera_expert.yaml
+CUDA_VISIBLE_DEVICES=0 wrist-serve \
+  --config configs/envs/franka/vera_stitch.yaml --host 0.0.0.0 --port 8097
 ```
 
-Choose one command per terminal. `wrist-serve` is the installed alias of the same
-server. A `policy listening on` message means the models have loaded and the
-server is accepting connections.
+### VPP2 Stage-1 + Stitch
+
+```bash
+conda activate wrist-video-policy
+export USE_TF=0
+export VPP2_CHECKPOINT=$PWD/weights/vpp2/checkpoints_video/vpp2-video-stage1-49f.pth
+export WAN_MODEL_DIR=$PWD/weights/vpp2/checkpoints/Wan2.1-I2V-14B-480P
+export STITCH_CHECKPOINT=$PWD/checkpoints/stitch/vpp2_stitch.pt
+export STITCH_TRAINING_CONFIG=$PWD/configs/stitch/train/vpp2_expert.yaml
+CUDA_VISIBLE_DEVICES=0 wrist-serve \
+  --config configs/envs/franka/vpp2_stitch.yaml --host 0.0.0.0 --port 8097
+```
+
+### Cosmos3 Nano-DROID + Stitch
+
+Use the Cosmos environment installed above:
+
+```bash
+source third_party/cosmos-framework/.venv/bin/activate
+export USE_TF=0
+export COSMOS3_NANO_CHECKPOINT=$PWD/weights/cosmos3-nano-droid
+export STITCH_CHECKPOINT=$PWD/checkpoints/stitch/cosmos3_nano_stitch.pt
+export STITCH_TRAINING_CONFIG=$PWD/configs/stitch/train/cosmos3_nano_expert.yaml
+CUDA_VISIBLE_DEVICES=0 wrist-serve \
+  --config configs/envs/franka/cosmos3_nano_stitch.yaml --host 0.0.0.0 --port 8097
+```
+
+### RGB VGGT (dual)
+
+For VERA-DROID or VPP2, use the same video model exports from its block above,
+then select the RGB readout:
+
+```bash
+export VGGT_CHECKPOINT=$PWD/checkpoints/vggt_expert.pt
+CUDA_VISIBLE_DEVICES=0 wrist-serve \
+  --config configs/envs/franka/vera_vggt.yaml --host 0.0.0.0 --port 8097
+# For VPP2, replace the config with configs/envs/franka/vpp2_vggt.yaml.
+```
+
+RGB VGGT does not use `STITCH_CHECKPOINT` or `STITCH_TRAINING_CONFIG`.
+
+### VERA-Omni on Piper or Galaxea
+
+Use the VERA environment and readout exports, then select the Omni video weights:
+
+```bash
+export VERA_CHECKPOINT=$PWD/weights/vera/omni-wan/video_model.dit_bf16.ckpt
+export VERA_WAN14B_CKPT_ROOT=$PWD/weights/wan21
+export STITCH_CHECKPOINT=$PWD/checkpoints/stitch/vera_stitch.pt
+export STITCH_TRAINING_CONFIG=$PWD/configs/stitch/train/vera_expert.yaml
+CUDA_VISIBLE_DEVICES=0 wrist-serve \
+  --config configs/envs/piper/vera_stitch.yaml --host 0.0.0.0 --port 8097
+# For Galaxea, replace piper with galaxea in the config path.
+```
+
+A `policy listening on` message means the models have loaded and the server is
+accepting connections. Configure the robot client's server URL accordingly.
+The provided VERA and Nano configs produce actions at 3.75 Hz, and VPP2 at
+1.25 Hz. See [client setup](../clients/README.md) for deployment.

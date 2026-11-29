@@ -15,7 +15,7 @@ class StitchAdapter:
             if predictor is not None
             else StitchPredictor.from_checkpoint(
                 config["checkpoint_path"],
-                config["architecture_path"],
+                config["training_config_path"],
                 device=config["device"],
             )
         )

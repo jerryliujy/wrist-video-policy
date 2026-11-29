@@ -3,7 +3,7 @@
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
+import json
 
 
 def save_images(root, real, generated):
@@ -20,9 +20,11 @@ def save_images(root, real, generated):
 
 
 def save_actions(root, result):
-    np.savez(
-        Path(root) / "actions.npz", actions=result.actions, action_fps=result.action_fps
-    )
+    record = {
+        "actions": result.actions.tolist(),
+        "action_fps": float(result.action_fps),
+    }
+    (Path(root) / "actions.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
 class RunRecorder:
@@ -31,6 +33,16 @@ class RunRecorder:
             "server_%Y%m%d_%H%M%S_%f"
         )
         self.save_generation = config["save_generation"]
+
+    def new_episode(self):
+        name = datetime.now().strftime("episode_%Y%m%d_%H%M%S_%f")
+        return EpisodeRecorder(self.root / name, self.save_generation)
+
+
+class EpisodeRecorder:
+    def __init__(self, root, save_generation):
+        self.root = root
+        self.save_generation = save_generation
         self.index = 0
 
     def save(self, sample, result):

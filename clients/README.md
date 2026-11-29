@@ -21,7 +21,7 @@ python -m clients.common.client --config clients/franka/config.yaml \
 
 Replace the config for another robot. Omit `--execute` to plan without sending
 motion. `--max-chunks 1` runs one chunk. The server supplies the model action rate.
-Real input images and `actions.npz` are saved in the configured output directory.
+Real input images and `actions.json` are saved in the configured output directory.
 The action record contains camera actions, tool targets and planned execution commands.
 
 ## Hand-eye calibration
@@ -89,7 +89,7 @@ python -m clients.common.client --config clients/franka/config.yaml \
   --gripper-mode binary --gripper-binary-threshold 0.9 --max-chunks 0 --execute
 ```
 
-The client's `actions.npz` stores `raw_actions` from the server and `actions`
+The client's `actions.json` stores `raw_actions` from the server and `actions`
 after these adjustments, together with the tool targets and planned commands.
 
 | Robot | Interface | Control |

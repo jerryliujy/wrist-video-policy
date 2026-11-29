@@ -1,13 +1,11 @@
 """Public Stitch inference independent of the policy runtime and generator."""
 
-from pathlib import Path
-
 import torch
-import yaml
 
 from ..checkpoints.weights import load_weights
 from ..geometry import pose_encoding_to_camera
 from ..models import StitchConfig, StitchModel
+from ..training.config import load_config, readout_settings
 
 CAMERA_SLOTS = {"reference": 0, "reference_2": 0, "wrist": 1, "wrist_2": 2}
 
@@ -18,8 +16,8 @@ class StitchPredictor:
         self.device = torch.device(device)
 
     @classmethod
-    def from_checkpoint(cls, checkpoint, architecture, *, device="cuda"):
-        settings = yaml.safe_load(Path(architecture).read_text())
+    def from_checkpoint(cls, checkpoint, training_config, *, device="cuda"):
+        settings = readout_settings(load_config(training_config))
         model = StitchModel(StitchConfig(**settings))
         load_weights(model, checkpoint)
         return cls(model, device=device)

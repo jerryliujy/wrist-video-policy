@@ -87,21 +87,21 @@ class RobotClient:
             actions = self.action_settings.apply(raw_actions, len(self.planner.order))
             # Re-anchor each chunk at measured tool pose after inference.
             plan = self.planner.plan(actions, self.robot.read(), fps)
-            folder = self.output / f"chunk-{chunk:04d}"
+            folder = self.output / f"request_{chunk:06d}"
             real_dir = folder / "real"
             real_dir.mkdir(parents=True)
             for name, image in images.items():
                 Image.fromarray(image).save(real_dir / f"{name}.png")
             record = {
-                "raw_actions": raw_actions,
-                "actions": actions,
-                "action_fps": fps,
-                "command_period_s": plan.period,
+                "raw_actions": raw_actions.tolist(),
+                "actions": actions.tolist(),
+                "action_fps": float(fps),
+                "command_period_s": float(plan.period),
             }
             for name in self.planner.order:
-                record[f"{name}_tool_targets"] = plan.tool_targets[name]
-                record[f"{name}_planned_commands"] = plan.references[name]
-            np.savez(folder / "actions.npz", **record)
+                record[f"{name}_tool_targets"] = plan.tool_targets[name].tolist()
+                record[f"{name}_planned_commands"] = plan.references[name].tolist()
+            (folder / "actions.json").write_text(json.dumps(record, indent=2) + "\n")
             print(
                 f"{folder}: {len(actions)} actions, {plan.steps * plan.period:.2f}s",
                 flush=True,
@@ -162,7 +162,7 @@ def main():
             inference[name] = value
     steps = inference.pop("infer_steps")
     action_settings = ActionSettings(**inference)
-    output = Path(cfg["output_dir"]) / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    output = Path(cfg["output_dir"]) / datetime.now().strftime("episode_%Y%m%d_%H%M%S_%f")
     robot = build_interface(cfg["robot"], execute=args.execute)
     cameras = build_interface(cfg["cameras"])
     planner_class = {"joint": JointPlanner, "cartesian": CartesianPlanner}[

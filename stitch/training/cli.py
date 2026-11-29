@@ -3,7 +3,6 @@
 import argparse
 import logging
 import random
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -15,7 +14,7 @@ from ..models.encoders import build_encoder
 from ..models.expert import WristExpert
 from ..models.model import GripperOnlyStitch
 from ..models.pretrained import load_vggt
-from .config import load_config
+from .config import load_config, readout_settings
 from .objectives import StitchObjective
 from .optimizer import build_optimizer
 from .runtime import Runtime, configure_attention
@@ -23,12 +22,9 @@ from .trainer import Trainer
 
 
 def build_model(cfg, resume=False):
-    settings = dict(cfg["model"]["readout"])
+    settings = readout_settings(cfg)
+    cfg["model"]["readout"] = settings
     init = cfg["paths"].get("stitch_init")
-    if settings["stitching_layer"] == "auto":
-        settings["stitching_layer"] = (
-            (Path(init).parent / "best_stitch_layer.txt").read_text().strip()
-        )
     model_type = (
         GripperOnlyStitch
         if cfg["train"]["scope"] == "gripper_head_only"

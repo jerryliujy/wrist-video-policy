@@ -37,10 +37,6 @@ class Trainer:
         (output / "training_config.yaml").write_text(
             yaml.safe_dump(self.cfg, sort_keys=False)
         )
-        self.model_config = output / "architecture.yaml"
-        from dataclasses import asdict
-
-        self.model_config.write_text(yaml.safe_dump(asdict(self.model.config)))
         if self.cfg["wandb"]["enabled"]:
             import wandb
 

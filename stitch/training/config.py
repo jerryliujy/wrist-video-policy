@@ -4,8 +4,6 @@ from pathlib import Path
 
 import yaml
 
-CONFIG_ROOT = Path(__file__).resolve().parents[1] / "configs"
-
 
 def merge(base, changes):
     result = dict(base)
@@ -26,3 +24,14 @@ def load_config(path):
     for parent in parents:
         result = merge(result, load_config(path.parent / parent))
     return merge(result, values)
+
+
+def readout_settings(cfg):
+    settings = dict(cfg["model"]["readout"])
+    if settings["stitching_layer"] == "auto":
+        settings["stitching_layer"] = (
+            (Path(cfg["paths"]["stitch_init"]).parent / "best_stitch_layer.txt")
+            .read_text()
+            .strip()
+        )
+    return settings

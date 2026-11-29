@@ -29,18 +29,17 @@ include = ["world_to_pose*", "stitch*", "clients*"]
 
 
 [tool.setuptools.data-files]
+"share/wrist-video-policy/configs/stitch/data" = ["configs/stitch/data/*.yaml"]
+"share/wrist-video-policy/configs/stitch/train" = ["configs/stitch/train/*.yaml"]
 "share/wrist-video-policy/configs/generators" = ["configs/generators/*.yaml"]
 "share/wrist-video-policy/configs/generators/vera" = ["configs/generators/vera/*.yaml"]
 "share/wrist-video-policy/configs/pose_estimators" = ["configs/pose_estimators/*.yaml"]
-"share/wrist-video-policy/configs/pose_estimators/architectures" = ["configs/pose_estimators/architectures/*.yaml"]
 "share/wrist-video-policy/configs/envs/franka" = ["configs/envs/franka/*.yaml"]
 "share/wrist-video-policy/configs/envs/piper" = ["configs/envs/piper/*.yaml"]
 "share/wrist-video-policy/configs/envs/galaxea" = ["configs/envs/galaxea/*.yaml"]
 "share/wrist-video-policy/docs" = ["docs/*.md"]
 
 [tool.setuptools.package-data]
-stitch = ["configs/data/*.yaml", "configs/train/*.yaml"]
-
 clients = ["README.md", "requirements.txt", "franka/*.yaml", "franka/*.md", "piper/*.yaml", "piper/*.md", "galaxea/*.yaml", "galaxea/*.md"]
 
 [tool.black]

@@ -1,0 +1,5 @@
+inherits: vera_omni.yaml
+
+generator:
+  model_config_path: configs/generators/vera/droid.yaml
+  checkpoint_path: ${VERA_DROID_CKPT_DIR}/video_model.ckpt

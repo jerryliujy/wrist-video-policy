@@ -24,7 +24,7 @@ SOURCE_TYPES = {
     "rh20t": RH20TSource,
 }
 DEFAULT_SOURCE_CONFIG = (
-    Path(__file__).resolve().parents[1] / "configs" / "data" / "sources.yaml"
+    Path(__file__).resolve().parents[2] / "configs" / "stitch" / "data" / "sources.yaml"
 )
 
 

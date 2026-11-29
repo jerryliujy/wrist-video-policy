@@ -5,8 +5,8 @@
 ### Wrist-Camera Video Diffusion as Generalizable Robot Policies
 
 [Jingyuan Liu](https://jerryliujy.github.io/)<sup>1,2</sup>,
-Yongwei Chen<sup>1,3</sup>, Yishan Yang<sup>1,4</sup>,
-Zexin He<sup>1,3</sup>, Xingang Pan<sup>3,&#42;</sup>, Zhi Hou<sup>1,&#42;</sup>
+[Yongwei Chen](https://cyw-3d.github.io/)<sup>1,3</sup>, Yishan Yang<sup>1,4</sup>,
+[Zexin He](https://github.com/ZexinHe)<sup>1,3</sup>, [Xingang Pan](https://xingangpan.github.io/)<sup>3,&#42;</sup>, [Zhi Hou](https://scholar.google.com/citations?user=vpjnH7AAAAAJ)<sup>1,&#42;</sup>
 
 <sup>1</sup> ACE Robotics · <sup>2</sup> Fudan University<br>
 <sup>3</sup> Nanyang Technological University · <sup>4</sup> Southeast University
@@ -16,6 +16,7 @@ Zexin He<sup>1,3</sup>, Xingang Pan<sup>3,&#42;</sup>, Zhi Hou<sup>1,&#42;</sup>
 [Paper](https://arxiv.org/abs/2611.31079) ·
 [Project Page](https://wrist-video-policy.github.io/) ·
 [Video](https://wrist-video-policy.github.io/wvp-overview-web.mp4) ·
+[Models](https://huggingface.co/liujingyuan/wrist-video-policy) ·
 [Contact](mailto:jerryliujy@gmail.com)
 
 </div>
@@ -29,52 +30,70 @@ motion into executable end-effector targets using hand-eye calibration.
 
 ![Wrist Video Policy teaser](assets/teaser.png)
 
-This repository provides inference and Stitch training with VERA, VPP2 and
-Cosmos3 Nano-DROID video backbones.
 We would greatly welcome contributions that bring more video models and robot
 embodiments to WVP.
 
+## Supported video models
+
+| Video model | Generator config | Stitch training config |
+| --- | --- | --- |
+| VERA-Omni | [vera_omni.yaml](configs/generators/vera_omni.yaml) | [vera_expert.yaml](configs/stitch/train/vera_expert.yaml) |
+| VERA-DROID | [vera_droid.yaml](configs/generators/vera_droid.yaml) | [vera_expert.yaml](configs/stitch/train/vera_expert.yaml) |
+| VPP2 Stage-1 | [vpp2.yaml](configs/generators/vpp2.yaml) | [vpp2_expert.yaml](configs/stitch/train/vpp2_expert.yaml) |
+| Cosmos3 Nano-DROID | [cosmos3_nano.yaml](configs/generators/cosmos3_nano.yaml) | [cosmos3_nano_expert.yaml](configs/stitch/train/cosmos3_nano_expert.yaml) |
+
+## Installation
+
+```bash
+git clone https://github.com/jerryliujy/wrist-video-policy.git
+cd wrist-video-policy
+```
+
+Follow the [setup guide](docs/setup.md) to install dependencies and download your
+video backbone. VERA and VPP2 share an environment. Cosmos3 Nano uses its own.
+
+### Model weights
+
+Download our [checkpoints from Hugging Face](https://huggingface.co/liujingyuan/wrist-video-policy) from the repository root:
+
+```bash
+hf download liujingyuan/wrist-video-policy --local-dir checkpoints
+```
+
+| Model | Download |
+| --- | --- |
+| Expert VGGT | [vggt_expert.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/vggt_expert.pt) |
+| VERA Stitch | [vera_stitch.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/stitch/vera_stitch.pt) |
+| VPP2 Stitch | [vpp2_stitch.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/stitch/vpp2_stitch.pt) |
+| Cosmos3 Nano-DROID Stitch | [cosmos3_nano_stitch.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/stitch/cosmos3_nano_stitch.pt) |
+
 ## Inference
 
-[Install dependencies and download weights](docs/setup.md), then run from the
-repository root. Set `STITCH_CHECKPOINT` and `STITCH_ARCHITECTURE` to your exported readout.
+Choose your robot and configure its cameras, server address and hand-eye calibration
+using the linked client guide.
 
-| Robot | Server config directory | Client config |
+| Robot | Server configs | Client config |
 | --- | --- | --- |
 | [Franka](clients/franka/README.md) | `configs/envs/franka/` | `clients/franka/config.yaml` |
 | [Piper](clients/piper/README.md) | `configs/envs/piper/` | `clients/piper/config.yaml` |
 | [Galaxea](clients/galaxea/README.md) | `configs/envs/galaxea/` | `clients/galaxea/config.yaml` |
 
-Choose `vera_stitch.yaml` or `vpp2_stitch.yaml` in the server directory.
-Franka also supports `cosmos3_nano_stitch.yaml` with the separate Nano environment.
-Config names follow `<video_model>_<pose_estimator>.yaml` for every robot.
-Each config directly composes `generator`, `pose_estimator`, `real_robot` and
-`output` settings. RGB variants are `vera_vggt.yaml` and `vpp2_vggt.yaml`.
-Set camera names in that directory's `base.yaml`. Configure the server URL,
-robot/camera interfaces and hand-eye calibration in the client config.
-See [client setup](clients/README.md) for the interface fields.
-
 **Server** (model machine):
 
-RGB VGGT and Stitch use the same server, [world_to_pose/envs/server.py](world_to_pose/envs/server.py).
-The config selects the generator and pose estimator.
-
-| Franka policy | Config | Environment |
-| --- | --- | --- |
-| VERA + VGGT | `configs/envs/franka/vera_vggt.yaml` | `wrist-video-policy` |
-| VERA + Stitch | `configs/envs/franka/vera_stitch.yaml` | `wrist-video-policy` |
-| Cosmos3 Nano + Stitch | `configs/envs/franka/cosmos3_nano_stitch.yaml` | Cosmos-Framework `.venv` |
+Set the model paths with the [per-model setup commands](docs/setup.md#start-a-franka-server), then start the server:
 
 ```bash
 python -m world_to_pose.envs.server \
   --config configs/envs/franka/vera_stitch.yaml --host 0.0.0.0 --port 8097
 ```
 
+Use `vpp2_stitch.yaml` for VPP2 or `cosmos3_nano_stitch.yaml` for Franka with Cosmos3 Nano.
+For RGB-based VGGT inference, use `vera_vggt.yaml` or `vpp2_vggt.yaml`.
+
 **Client** (robot machine):
 
-For Franka, first complete the [ManiMux setup](clients/franka/README.md#install-manimux).
-Before executing, perform hand-eye calibration for each wrist and set the client
-`calibration_file` to your [calibration JSON](clients/README.md#hand-eye-calibration).
+Complete the robot's hardware setup and hand-eye calibration before executing.
+For Franka, follow the [ManiMux setup](clients/franka/README.md#install-manimux).
 
 ```bash
 python -m pip install -r clients/requirements.txt
@@ -83,50 +102,35 @@ python -m clients.common.client --config clients/franka/config.yaml \
   --gripper-mode binary --gripper-binary-threshold 0.9 --max-chunks 0 --execute
 ```
 
-Replace the config paths using the table. Omit `--execute` to preview.
-Set defaults in the client config under `inference`. Command-line options override them.
-`--infer-steps` selects actions per chunk. `--translation-scale` scales camera
-translation before hand-eye conversion. Gripper mode is `continuous` or `binary`,
-with `0=closed` and `1=open`. Gripper mode and threshold are configured only on
-the client.
-The server returns camera motion and gripper opening. Hand-eye conversion,
-IK and interpolation run on the client.
+Omit `--execute` to preview. See [client configuration](clients/README.md) for control options.
+Hand-eye conversion runs on the client.
 
-Set `output.output_dir` and `output.save_generation: true` in the server config.
-Each inference saves real inputs under `server_*/request_*/real/` and generated
-images under `server_*/request_*/generated/<camera>/`, plus predicted actions and
-frequency in `actions.npz`. The client saves real inputs and `actions.npz` under
-its `output_dir`, including camera actions, converted tool targets and planned
-execution commands.
+Set `output.save_generation: true` to save real and generated images alongside
+`actions.json`, organized by episode and request under `output.output_dir`.
 
 ### Add a robot embodiment
 
-1. Register its wrist order and action layout in [embodiments.py](world_to_pose/envs/embodiments.py).
-2. Add `configs/envs/<robot>/` with the embodiment name, camera mapping and model settings. Match the generator views and estimator wrist order.
-3. Add `clients/<robot>/config.yaml` with hardware interfaces, control mode, IK/trajectory settings and the calibration JSON path. Reuse an existing adapter or implement [Robot and Cameras](clients/common/interfaces.py) for your SDK.
-
-Use the shared server and client commands above with the new configs. Hand-eye
-conversion stays on the client.
+Register the robot in [embodiments.py](world_to_pose/envs/embodiments.py), add its
+server and client configs, and implement the [hardware interfaces](clients/common/interfaces.py)
+if your SDK is not already supported. See the [client guide](clients/README.md).
 
 ## Train Stitch
 
 Stitch training requires only RGB video inputs, with supervision provided by the
 frozen expert VGGT. We welcome experiments with different datasets.
 
-Fill in `paths.expert_checkpoint`, `encoder.checkpoint`, and `data.root` in
-`stitch/configs/train/base.yaml`. Configure dataset paths and the validation
-manifest as described in [training setup](docs/stitch.md).
+Set the expert checkpoint, VAE and dataset paths using the [training guide](docs/stitch.md).
+Probe a stitching layer, then train:
 
 ```bash
-stitch-probe --config stitch/configs/train/vpp2_expert.yaml --out-dir outputs/probe_vpp2
+stitch-probe --config configs/stitch/train/vpp2_expert.yaml --out-dir outputs/probe_vpp2
 
 torchrun --standalone --nproc_per_node=8 -m stitch.training.cli \
-  --config stitch/configs/train/vpp2_expert.yaml \
+  --config configs/stitch/train/vpp2_expert.yaml \
   --stitch-init outputs/probe_vpp2/best_stitch.pt --output-dir outputs/vpp2
 ```
 
-For VERA, use `vera_expert.yaml`. For Nano, use `cosmos3_nano_expert.yaml`.
-Use separate output directories. Append `--resume` to continue training.
+Choose the training config from the model table above. Append `--resume` to continue training.
 
 Export for inference:
 
@@ -134,8 +138,16 @@ Export for inference:
 stitch-export --checkpoint /path/to/model.pt \
   --training-config outputs/vpp2/training_config.yaml --output weights/my_stitch
 export STITCH_CHECKPOINT=$PWD/weights/my_stitch/model.pt
-export STITCH_ARCHITECTURE=$PWD/weights/my_stitch/architecture.yaml
+export STITCH_TRAINING_CONFIG=$PWD/weights/my_stitch/training_config.yaml
 ```
+
+### Add a new video model
+
+1. Define its latent space and image layout in a [generator adapter](world_to_pose/generators).
+2. Train Stitch using our five-source mixture or your own dataset. Only RGB inputs are required.
+3. Register the adapter and add an inference config pointing to your exported Stitch model.
+
+See the [training guide](docs/stitch.md) for encoder and dataset integration.
 
 ## Acknowledgements
 

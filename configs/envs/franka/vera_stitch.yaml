@@ -1,6 +1,6 @@
 inherits:
   - base.yaml
-  - ../../generators/vera.yaml
+  - ../../generators/vera_droid.yaml
   - ../../pose_estimators/stitch.yaml
 
 pose_estimator:

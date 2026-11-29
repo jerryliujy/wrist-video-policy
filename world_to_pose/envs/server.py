@@ -46,12 +46,14 @@ class PolicyServer:
     def handle(self, socket):
         socket.send(codec.packb(self.metadata))
         chunk_index = 0
+        episode = self.recorder.new_episode()
         for message in socket:
             try:
                 request = codec.unpackb(message, raw=False)
                 endpoint = request["endpoint"]
                 if endpoint in {"reset", "cancel_episode"}:
                     chunk_index = 0
+                    episode = self.recorder.new_episode()
                     response = {"ok": True}
                 elif endpoint == "record_observation":
                     # This release conditions on the current frame only. Execution
@@ -72,12 +74,12 @@ class PolicyServer:
                             "Client action_execution_fps differs from the model time grid"
                         )
                     sample = observation_to_sample(
-                        request["observation"], self.camera_map
+                        request["observation"], self.camera_map, episode_id=episode.root.name
                     )
                     with self._inference_lock:
                         result = self.policy.predict(sample)
                         result.actions = self.embodiment.format_actions(result.actions)
-                        self.recorder.save(sample, result)
+                        episode.save(sample, result)
                     response = format_response(
                         result, self.metadata, request, chunk_index=chunk_index
                     )
