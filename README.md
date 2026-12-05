@@ -171,3 +171,7 @@ If you find this work useful, please cite:
   url     = {https://arxiv.org/abs/2611.31079}
 }
 ```
+
+## License
+
+Our code is released under the [MIT License](LICENSE). Third-party components retain their original licenses.

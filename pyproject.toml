@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "wrist-video-policy"
 version = "0.1.0"
 readme = "README.md"
+license = {file = "LICENSE"}
 description = "Video generation to wrist-camera motion, with an independent Stitch readout"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "scipy>=1.10", "pillow>=9", "pyyaml>=6"]
