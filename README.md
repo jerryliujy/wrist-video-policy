@@ -43,7 +43,6 @@ embodiments to WVP.
 - [Supported video models](#supported-video-models)
 - [Installation](#installation) and [model weights](#model-weights)
 - [Inference](#inference)
-  - [Distilled video inference](docs/dmd/models.md)
   - Robot clients: [Franka](clients/franka/README.md), [Piper](clients/piper/README.md), [Galaxea](clients/galaxea/README.md)
   - [Add a robot embodiment](#add-a-robot-embodiment)
 - [Train a DMD model](#train-a-dmd-model)
