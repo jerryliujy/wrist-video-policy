@@ -1,0 +1,6 @@
+inherits: ../vera_droid.yaml
+
+generator:
+  method: dmd.vera_droid
+  model_config_path: configs/generators/dmd/algorithms/vera_droid.yaml
+  checkpoint_path: ${VERA_DROID_DMD_DIR}/video_model.ckpt

@@ -1,0 +1,6 @@
+inherits:
+  - vera_vggt.yaml
+  - ../../generators/dmd/vera_droid.yaml
+
+output:
+  output_dir: outputs/franka_vera_dmd_vggt

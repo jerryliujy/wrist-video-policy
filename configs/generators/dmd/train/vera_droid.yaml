@@ -1,0 +1,5 @@
+inherits: base.yaml
+adapter: world_to_pose.generators.dmd.vera_droid.training:VeraDroidFlow
+model:
+  teacher_generator: configs/generators/vera_droid.yaml
+  teacher_steps: 40

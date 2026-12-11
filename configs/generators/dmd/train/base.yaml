@@ -1,0 +1,13 @@
+training:
+  steps: 400
+  rollout_steps: 4
+  noise_shift: 5.0
+  lr: 1.0e-6
+  critic_lr: 1.0e-7
+  critic_updates: 9
+  warmup_steps: 100
+  ema_decay: 0.95
+  workers: 4
+  seed: 0
+  save_every: 200
+  keep: 2

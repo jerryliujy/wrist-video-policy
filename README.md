@@ -33,14 +33,27 @@ motion into executable end-effector targets using hand-eye calibration.
 We would greatly welcome contributions that bring more video models and robot
 embodiments to WVP.
 
+## Updates
+
+- **2026-12-11** — Added DMD distillation for video models.
+
+## Contents
+
+- [Updates](#updates)
+- [Supported video models](#supported-video-models)
+- [Installation](#installation) and [model weights](#model-weights)
+- [Inference](#inference)
+  - [Distilled video inference](docs/dmd/models.md)
+  - Robot clients: [Franka](clients/franka/README.md), [Piper](clients/piper/README.md), [Galaxea](clients/galaxea/README.md)
+  - [Add a robot embodiment](#add-a-robot-embodiment)
+- [Train a DMD model](#train-a-dmd-model)
+- [Train Stitch](#train-stitch)
+  - [Add a new video model](#add-a-new-video-model)
+- [Acknowledgements](#acknowledgements), [citation](#citation) and [license](#license)
+
 ## Supported video models
 
-| Video model | Generator config | Stitch training config |
-| --- | --- | --- |
-| VERA-Omni | [vera_omni.yaml](configs/generators/vera_omni.yaml) | [vera_expert.yaml](configs/stitch/train/vera_expert.yaml) |
-| VERA-DROID | [vera_droid.yaml](configs/generators/vera_droid.yaml) | [vera_expert.yaml](configs/stitch/train/vera_expert.yaml) |
-| VPP2 Stage-1 | [vpp2.yaml](configs/generators/vpp2.yaml) | [vpp2_expert.yaml](configs/stitch/train/vpp2_expert.yaml) |
-| Cosmos3 Nano-DROID | [cosmos3_nano.yaml](configs/generators/cosmos3_nano.yaml) | [cosmos3_nano_expert.yaml](configs/stitch/train/cosmos3_nano_expert.yaml) |
+Choose a [video generator and Stitch training config](docs/models.md#video-generators) for your experiment.
 
 ## Installation
 
@@ -49,8 +62,7 @@ git clone https://github.com/jerryliujy/wrist-video-policy.git
 cd wrist-video-policy
 ```
 
-Follow the [setup guide](docs/setup.md) to install dependencies and download your
-video backbone. VERA and VPP2 share an environment. Cosmos3 Nano uses its own.
+Follow the [setup guide](docs/setup.md) for the environment and assets required by your chosen generator.
 
 ### Model weights
 
@@ -60,12 +72,7 @@ Download our [checkpoints from Hugging Face](https://huggingface.co/liujingyuan/
 hf download liujingyuan/wrist-video-policy --local-dir checkpoints
 ```
 
-| Model | Download |
-| --- | --- |
-| Expert VGGT | [vggt_expert.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/vggt_expert.pt) |
-| VERA Stitch | [vera_stitch.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/stitch/vera_stitch.pt) |
-| VPP2 Stitch | [vpp2_stitch.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/stitch/vpp2_stitch.pt) |
-| Cosmos3 Nano-DROID Stitch | [cosmos3_nano_stitch.pt](https://huggingface.co/liujingyuan/wrist-video-policy/resolve/main/stitch/cosmos3_nano_stitch.pt) |
+See the [checkpoint table](docs/models.md#model-weights) for individual downloads.
 
 ## Inference
 
@@ -80,15 +87,11 @@ using the linked client guide.
 
 **Server** (model machine):
 
-Set the model paths with the [per-model setup commands](docs/setup.md#start-a-franka-server), then start the server:
+Choose a server config from the [setup guide](docs/setup.md#start-a-franka-server) and set `SERVER_CONFIG` to its path. Then start the server:
 
 ```bash
-python -m world_to_pose.envs.server \
-  --config configs/envs/franka/vera_stitch.yaml --host 0.0.0.0 --port 8097
+python -m world_to_pose.envs.server --config "$SERVER_CONFIG" --host 0.0.0.0 --port 8097
 ```
-
-Use `vpp2_stitch.yaml` for VPP2 or `cosmos3_nano_stitch.yaml` for Franka with Cosmos3 Nano.
-For RGB-based VGGT inference, use `vera_vggt.yaml` or `vpp2_vggt.yaml`.
 
 **Client** (robot machine):
 
@@ -114,29 +117,33 @@ Register the robot in [embodiments.py](world_to_pose/envs/embodiments.py), add i
 server and client configs, and implement the [hardware interfaces](clients/common/interfaces.py)
 if your SDK is not already supported. See the [client guide](clients/README.md).
 
+## Train a DMD model
+
+Follow [Train a DMD model](docs/dmd/README.md#train-a-dmd-model) to prepare observations, distill a teacher into a few-step student and export its weights. To integrate another generator, implement the [training adapter](world_to_pose/generators/dmd/training/flow.py).
+
 ## Train Stitch
 
 Stitch training requires only RGB video inputs, with supervision provided by the
-frozen expert VGGT. We welcome experiments with different datasets.
+frozen expert pose estimator. We welcome experiments with different datasets.
 
 Set the expert checkpoint, VAE and dataset paths using the [training guide](docs/stitch.md).
-Probe a stitching layer, then train:
+Set `STITCH_TRAIN_CONFIG` to a recipe from the [model index](docs/models.md#video-generators), then probe a layer and train.
 
 ```bash
-stitch-probe --config configs/stitch/train/vpp2_expert.yaml --out-dir outputs/probe_vpp2
+stitch-probe --config "$STITCH_TRAIN_CONFIG" --out-dir outputs/probe
 
 torchrun --standalone --nproc_per_node=8 -m stitch.training.cli \
-  --config configs/stitch/train/vpp2_expert.yaml \
-  --stitch-init outputs/probe_vpp2/best_stitch.pt --output-dir outputs/vpp2
+  --config "$STITCH_TRAIN_CONFIG" \
+  --stitch-init outputs/probe/best_stitch.pt --output-dir outputs/stitch
 ```
 
-Choose the training config from the model table above. Append `--resume` to continue training.
+Append `--resume` to continue training.
 
 Export for inference:
 
 ```bash
 stitch-export --checkpoint /path/to/model.pt \
-  --training-config outputs/vpp2/training_config.yaml --output weights/my_stitch
+  --training-config outputs/stitch/training_config.yaml --output weights/my_stitch
 export STITCH_CHECKPOINT=$PWD/weights/my_stitch/model.pt
 export STITCH_TRAINING_CONFIG=$PWD/weights/my_stitch/training_config.yaml
 ```
@@ -150,6 +157,7 @@ export STITCH_TRAINING_CONFIG=$PWD/weights/my_stitch/training_config.yaml
 See the [training guide](docs/stitch.md) for encoder and dataset integration.
 
 ## Acknowledgements
+
 
 We thank the authors and contributors of the projects that make this work possible:
 

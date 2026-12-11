@@ -1,0 +1,7 @@
+inherits: ../vpp2.yaml
+generator:
+  method: dmd.vpp2_stage1
+  checkpoint_path: ${VPP2_DMD_CHECKPOINT}
+  generation:
+    sampling_steps: 4
+    guidance_scale: 1.0

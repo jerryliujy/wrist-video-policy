@@ -3,6 +3,8 @@
 from importlib import import_module
 
 _BACKENDS = {
+    "dmd.vpp2_stage1": "Vpp2DMDAdapter",
+    "dmd.vera_droid": "VERADMDAdapter",
     "vera": "VERAAdapter",
     "vpp2": "VPP2Adapter",
     "cosmos3_nano": "Cosmos3NanoAdapter",

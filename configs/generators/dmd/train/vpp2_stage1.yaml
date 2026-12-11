@@ -1,0 +1,7 @@
+inherits: base.yaml
+adapter: world_to_pose.generators.dmd.vpp2_stage1.training:Vpp2Stage1Flow
+model:
+  teacher_generator: configs/generators/vpp2.yaml
+  frames: 49
+  shift: 3.0
+  guidance: 4.0

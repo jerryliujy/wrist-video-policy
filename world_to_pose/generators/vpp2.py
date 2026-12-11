@@ -153,5 +153,5 @@ class VPP2Adapter:
             latent,
             self.layout,
             self.camera_order,
-            {"generator": "vpp2"},
+            {"generator": self.config.get("method", "vpp2")},
         )

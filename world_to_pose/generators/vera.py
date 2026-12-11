@@ -21,9 +21,14 @@ def prepare_context(images, camera_order, height, view_width):
 
 
 class VERABackend:
+    @staticmethod
+    def pipeline_class():
+        from vera.video_model.link.wan_pipeline import WanPipeline
+
+        return WanPipeline
+
     def __init__(self, config):
         from omegaconf import OmegaConf
-        from vera.video_model.link.wan_pipeline import WanPipeline
 
         algorithm = OmegaConf.load(config["model_config_path"])
         # Geometry is explicit and must match the chosen checkpoint's training.
@@ -31,7 +36,7 @@ class VERABackend:
         algorithm.height = int(model["height"])
         algorithm.width = int(model["width"])
         algorithm.vae_num_views = len(model["view_layout"])
-        self.pipeline = WanPipeline(
+        self.pipeline = self.pipeline_class()(
             algorithm,
             ckpt_path=config["checkpoint_path"],
             device=model["device"],
@@ -48,6 +53,8 @@ class VERABackend:
 
 
 class VERAAdapter:
+    backend_class = VERABackend
+
     @staticmethod
     def image_layout():
         return VERALayout()
@@ -57,7 +64,7 @@ class VERAAdapter:
         self.layout = self.image_layout()
         self.camera_order = tuple(config["model"]["view_layout"])
         self.view_width = config["model"]["width"] // len(self.camera_order)
-        self.backend = backend if backend is not None else VERABackend(config)
+        self.backend = backend if backend is not None else self.backend_class(config)
         self.temporal = TemporalMetadata(
             config["model_fps"], config.get("latent_stride", 4)
         )
@@ -91,5 +98,5 @@ class VERAAdapter:
             latent[:, :, :slots],
             self.layout,
             self.camera_order,
-            {"generator": "vera"},
+            {"generator": cfg.get("method", "vera")},
         )
